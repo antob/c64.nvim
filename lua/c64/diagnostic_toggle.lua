@@ -69,11 +69,11 @@ end
 
 -- Toggle to virtual lines mode
 function M.enable_virtual_lines()
-  -- Check if lsp_lines is available
-  local ok = pcall(require, "lsp_lines")
+  -- Neovim 0.11+ has native virtual_lines; older versions need lsp_lines
+  local ok = vim.fn.has("nvim-0.11") == 1 or pcall(require, "lsp_lines")
   if not ok then
     vim.notify(
-      "Virtual lines mode requires lsp_lines plugin.\nInstall: https://git.sr.ht/~whynothugo/lsp_lines.nvim\nFalling back to virtual text mode.",
+      "Virtual lines mode requires Neovim 0.11+ or the lsp_lines plugin.\nFalling back to virtual text mode.",
       vim.log.levels.INFO
     )
     M.enable_virtual_text()

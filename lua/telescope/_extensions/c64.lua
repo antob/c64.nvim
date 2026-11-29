@@ -16,10 +16,11 @@ local M = {}
 
 -- Load C64 memory data from JSON file
 local function load_c64_memory_json()
-  local json_path = vim.fn.expand("~/.config/kickass_ls/C64memory.json")
+  local configured = require("c64").config.c64memory_path
+  local json_path = vim.fn.expand(configured or "~/.config/kickass_ls/c64memory.json")
 
   if vim.fn.filereadable(json_path) ~= 1 then
-    vim.notify("C64memory.json not found at: " .. json_path, vim.log.levels.WARN)
+    vim.notify("c64memory.json not found at: " .. json_path, vim.log.levels.WARN)
     return nil
   end
 

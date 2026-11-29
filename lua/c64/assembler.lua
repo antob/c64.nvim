@@ -63,13 +63,23 @@ M._parse_output = parse_kickass_output
 function M.assemble(config)
   local current_file = vim.fn.expand("%:p")
 
-  -- Check if kickass.jar exists
-  if vim.fn.filereadable(config.kickass_jar_path) ~= 1 then
-    vim.notify(
-      string.format("kickass.jar not found at: %s\nPlease configure the correct path.", config.kickass_jar_path),
-      vim.log.levels.ERROR
-    )
-    return
+  -- Resolve the assembler command: custom command, or java -jar <jar>
+  local base_cmd
+  if config.kickass_cmd and #config.kickass_cmd > 0 then
+    if vim.fn.executable(config.kickass_cmd[1]) ~= 1 then
+      vim.notify(string.format("Kick Assembler command '%s' not found in PATH", config.kickass_cmd[1]), vim.log.levels.ERROR)
+      return
+    end
+    base_cmd = vim.deepcopy(config.kickass_cmd)
+  else
+    if vim.fn.filereadable(config.kickass_jar_path) ~= 1 then
+      vim.notify(
+        string.format("kickass.jar not found at: %s\nPlease configure the correct path.", config.kickass_jar_path),
+        vim.log.levels.ERROR
+      )
+      return
+    end
+    base_cmd = { "java", "-jar", config.kickass_jar_path }
   end
 
   -- Check if file is saved
@@ -84,12 +94,12 @@ function M.assemble(config)
 
   -- Build command
   -- Kick Assembler syntax: java -jar kickass.jar -o outputfile.prg sourcefile.asm
-  local cmd = string.format(
-    "java -jar %s -o %s %s",
-    vim.fn.shellescape(config.kickass_jar_path),
-    vim.fn.shellescape(output_file),
-    vim.fn.shellescape(current_file)
-  )
+  local args = vim.list_extend(base_cmd, {})
+  if config.vice_symbols ~= false then
+    table.insert(args, "-vicesymbols")
+  end
+  vim.list_extend(args, { "-o", output_file, current_file })
+  local cmd = table.concat(vim.tbl_map(vim.fn.shellescape, args), " ")
 
   vim.notify("Assembling: " .. vim.fn.fnamemodify(current_file, ":t"), vim.log.levels.INFO)
 

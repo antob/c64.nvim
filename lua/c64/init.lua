@@ -9,6 +9,17 @@ M.config = {
   vice_binary = "x64", -- VICE emulator binary (should be in PATH)
   kickass_ls_binary = "kickass_ls", -- Language server binary (should be in PATH)
 
+  -- Command used to run Kick Assembler, e.g. { "kickass" }. When nil, runs: java -jar <kickass_jar_path>
+  kickass_cmd = nil,
+  -- Pass -vicesymbols when assembling so the VICE monitor can load labels with `ll`
+  vice_symbols = true,
+  -- Extra arguments for kickass_ls (e.g. { "--config-dir", "/path" })
+  kickass_ls_args = { "--debug" },
+  -- After loading the PRG in the VICE monitor, type RUN and leave the monitor so the program starts
+  monitor_autorun = false,
+  -- Path to c64memory.json used by the memory map and register pickers (nil = ~/.config/kickass_ls)
+  c64memory_path = nil,
+
   -- LSP configuration
   lsp = {
     settings = {

@@ -14,7 +14,7 @@ local monitor_state = {
 -- Helper function to find PRG and SYM files
 local function find_program_files()
 	local prg_file = vim.fn.expand("%:p:r") .. ".prg"
-	local sym_file = vim.fn.expand("%:p:r") .. ".sym"
+	local sym_file = vim.fn.expand("%:p:r") .. ".vs"
 
 	return {
 		prg = prg_file,
@@ -285,7 +285,8 @@ function M.toggle_monitor(config)
 			end
 		end, 100)
 
-		-- Load the PRG file via monitor (doesn't auto-run)
+		-- Load the PRG file via monitor (doesn't auto-run). The remote monitor drops input that arrives
+		-- while it is busy, so later commands are spaced out from here.
 		vim.defer_fn(function()
 			-- Check if terminal buffer is still valid and channel exists
 			if monitor_state.terminal_buf
@@ -311,19 +312,27 @@ function M.toggle_monitor(config)
 					return
 				end
 
-				local ok, sym_content = pcall(vim.fn.readfile, files.sym)
-				if not ok then
+				-- One `ll` command; sending one `al` per label garbles input in the remote monitor
+				pcall(vim.fn.chansend, monitor_state.terminal_chan, string.format('ll "%s"\n', files.sym))
+			end, 1500)
+		end
+
+		-- Optionally start the program: type RUN into the keyboard buffer (lowercase, unquoted: the monitor
+		-- passes quotes through and uppercase becomes PETSCII graphics), then leave the monitor
+		if config.monitor_autorun then
+			vim.defer_fn(function()
+				if not monitor_state.terminal_buf
+					or not vim.api.nvim_buf_is_valid(monitor_state.terminal_buf)
+					or not monitor_state.terminal_chan then
 					return
 				end
-
-				for _, line in ipairs(sym_content) do
-					local label, addr = line:match("%.label%s+([^=]+)=%$(%x+)")
-					if label and addr then
-						-- Send VICE add label command: al C:addr .label
-						pcall(vim.fn.chansend, monitor_state.terminal_chan, string.format("al C:%s .%s\n", addr, label))
+				pcall(vim.fn.chansend, monitor_state.terminal_chan, 'keybuf run\\n\n')
+				vim.defer_fn(function()
+					if monitor_state.terminal_chan then
+						pcall(vim.fn.chansend, monitor_state.terminal_chan, "x\n")
 					end
-				end
-			end, 500)
+				end, 500)
+			end, 2000)
 		end
 	end, 2000)
 end
