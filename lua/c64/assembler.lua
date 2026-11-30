@@ -60,6 +60,12 @@ end
 M._parse_output = parse_kickass_output
 
 -- Assemble the current file
+-- Build output directory: build/ in the project root, else next to the source file
+function M.output_dir()
+  local root = vim.fs.root(0, { ".git", ".kickass", "kickass.cfg", ".kickassembler" })
+  return (root or vim.fn.expand("%:p:h")) .. "/build"
+end
+
 function M.assemble(config)
   local current_file = vim.fn.expand("%:p")
 
@@ -88,17 +94,16 @@ function M.assemble(config)
   end
 
   -- Get output directory and filename (same as source file)
-  local output_dir = vim.fn.expand("%:p:h")
-  local output_basename = vim.fn.expand("%:t:r") -- filename without extension
-  local output_file = output_dir .. "/" .. output_basename .. ".prg"
+  local output_dir = M.output_dir()
+  vim.fn.mkdir(output_dir, "p")
 
   -- Build command
-  -- Kick Assembler syntax: java -jar kickass.jar -o outputfile.prg sourcefile.asm
+  -- Kick Assembler syntax: java -jar kickass.jar -odir outdir sourcefile.asm
   local args = vim.list_extend(base_cmd, {})
   if config.vice_symbols ~= false then
     table.insert(args, "-vicesymbols")
   end
-  vim.list_extend(args, { "-o", output_file, current_file })
+  vim.list_extend(args, { "-odir", output_dir, current_file })
   local cmd = table.concat(vim.tbl_map(vim.fn.shellescape, args), " ")
 
   vim.notify("Assembling: " .. vim.fn.fnamemodify(current_file, ":t"), vim.log.levels.INFO)

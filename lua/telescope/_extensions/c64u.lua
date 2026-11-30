@@ -473,7 +473,7 @@ M.assemble_and_upload = function(opts)
 
   -- Wait for assembly to complete
   vim.defer_fn(function()
-    local prg_file = vim.fn.expand("%:p:r") .. ".prg"
+    local prg_file = require("c64.assembler").output_dir() .. "/" .. vim.fn.expand("%:t:r") .. ".prg"
 
     if vim.fn.filereadable(prg_file) ~= 1 then
       vim.notify("Assembly failed - no PRG file created", vim.log.levels.ERROR)

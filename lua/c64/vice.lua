@@ -13,8 +13,9 @@ local monitor_state = {
 
 -- Helper function to find PRG and SYM files
 local function find_program_files()
-	local prg_file = vim.fn.expand("%:p:r") .. ".prg"
-	local sym_file = vim.fn.expand("%:p:r") .. ".vs"
+	local base = require("c64.assembler").output_dir() .. "/" .. vim.fn.expand("%:t:r")
+	local prg_file = base .. ".prg"
+	local sym_file = base .. ".vs"
 
 	return {
 		prg = prg_file,

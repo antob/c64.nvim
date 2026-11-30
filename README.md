@@ -378,7 +378,7 @@ This design ensures c64.nvim works harmoniously with your existing Neovim config
 
 | Key | Action | Description |
 |-----|--------|-------------|
-| `<leader>ka` | Assemble | Compile current file with Kick Assembler |
+| `<leader>ka` | Assemble | Compile current file with Kick Assembler. Output (`.prg`, `.vs`) goes to `build/` in the project root (nearest `.git`, `.kickass` or `kickass.cfg`), else next to the source file |
 | `<leader>kr` | Run | Launch current program in VICE emulator |
 | `<leader>kd` | Debug | Launch VICE with monitor and symbol file |
 
@@ -631,7 +631,7 @@ Use `<leader>d` to see full diagnostics in a floating window.
 When you press `<leader>kd`, the plugin:
 
 1. Starts VICE with the `-remotemonitor` flag (enables remote monitor on port 6510)
-2. Automatically loads your `.sym` symbol file with `-moncommands`
+2. Automatically loads your `.vs` symbol file from `build/` with `-moncommands`
 3. Shows a notification with monitor activation instructions
 
 **In VICE:**
@@ -676,7 +676,7 @@ When you press `<leader>kd`, the plugin:
 
 - Ensure `x64` is in your PATH: `which x64`
 - Make sure you assembled the file first (`<leader>ka`)
-- Check that a `.prg` file was created
+- Check that a `.prg` file was created in `build/`
 
 ## Related Projects
 
