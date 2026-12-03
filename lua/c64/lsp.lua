@@ -3,10 +3,13 @@
 
 local M = {}
 
+local warned_missing = {}
+
 -- On_attach function for kickass_ls specific setup
-local function on_attach(_, bufnr)
+local function on_attach(client, bufnr)
   -- Set omnifunc for completion (works with nvim-cmp or manual completion)
   vim.bo[bufnr].omnifunc = 'v:lua.vim.lsp.omnifunc'
+  require("c64.diagnostics").attach(client)
 end
 
 -- Find root directory for the LSP
@@ -16,40 +19,47 @@ local function find_root_dir(bufnr)
   return root or vim.fn.getcwd()
 end
 
-function M.setup(config)
-  -- Check if kickass_ls is available
-  if vim.fn.executable(config.kickass_ls_binary) ~= 1 then
-    vim.notify(
-      string.format("kickass_ls binary '%s' not found in PATH", config.kickass_ls_binary),
-      vim.log.levels.WARN
-    )
+local function start(config, bufnr)
+  local binary = config.kickass_ls_binary
+  if vim.fn.executable(binary) ~= 1 then
+    if not warned_missing[binary] then
+      warned_missing[binary] = true
+      vim.notify(string.format("kickass_ls binary '%s' not found in PATH", binary), vim.log.levels.WARN)
+    end
     return
   end
 
-  -- Setup LSP using native vim.lsp.start() on FileType
+  local client_id = vim.lsp.start({
+    name = 'kickass_ls',
+    cmd = vim.list_extend({ binary }, config.kickass_ls_args or {}),
+    root_dir = find_root_dir(bufnr),
+    settings = config.lsp.settings,
+    on_attach = on_attach,
+    flags = {
+      debounce_text_changes = 150,
+    },
+  }, { bufnr = bufnr })
+
+  if not client_id then
+    vim.notify("Failed to start kickass_ls", vim.log.levels.ERROR)
+  end
+end
+
+function M.setup(config)
   vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup("c64_lsp", { clear = true }),
     pattern = 'kickass',
     callback = function(args)
-      local bufnr = args.buf
-      local root_dir = find_root_dir(bufnr)
-
-      -- Start the LSP client
-      local client_id = vim.lsp.start({
-        name = 'kickass_ls',
-        cmd = vim.list_extend({ config.kickass_ls_binary }, config.kickass_ls_args or {}),
-        root_dir = root_dir,
-        settings = config.lsp.settings,
-        on_attach = on_attach,
-        flags = {
-          debounce_text_changes = 150,
-        },
-      })
-
-      if not client_id then
-        vim.notify("Failed to start kickass_ls", vim.log.levels.ERROR)
-      end
+      start(config, args.buf)
     end,
   })
+
+  -- setup() may run after the first kickass buffer already exists (lazy loading on FileType)
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype == "kickass" then
+      start(config, buf)
+    end
+  end
 end
 
 return M

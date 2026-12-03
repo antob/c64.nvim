@@ -130,8 +130,10 @@ end
 vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
   pattern = { "*.asm", "*.s", "*.inc" },
   callback = function()
-    -- Only set filetype if it's not already set or if it's a generic asm
-    if vim.bo.filetype == "" or vim.bo.filetype == "asm" then
+    -- Only set filetype if it's not already set or if it's a generic asm.
+    -- Core detection reports tiasm for files with a line starting with '*' such as '*=$0801'.
+    local ft = vim.bo.filetype
+    if ft == "" or ft == "asm" or ft == "tiasm" then
       local is_kickass, reason = detect_kickass()
       if is_kickass then
         vim.bo.filetype = "kickass"

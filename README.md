@@ -304,6 +304,12 @@ require("c64").setup({
     ['@lsp.type.variable.kickass'] = { link = 'Identifier' },
   },
 
+  -- Diagnostic display for kickass_ls only (icons, virtual text, rounded float, severity sort).
+  -- false (default): use your own vim.diagnostic.config()
+  -- true: use the c64.nvim defaults
+  -- table: vim.diagnostic.Opts merged over the c64.nvim defaults
+  diagnostics = false,
+
   -- Customize keybindings
   keymaps = {
     assemble = "<leader>ka",
@@ -359,14 +365,15 @@ c64.nvim uses **native Neovim LSP** (`vim.lsp.start`) and integrates seamlessly 
 **What c64.nvim configures:**
 
 - LSP server registration and activation
-- Diagnostic signs and virtual text styling
+- Diagnostic signs and virtual text styling, only when `diagnostics` is enabled, and only for kickass_ls diagnostics
 - Semantic token highlighting for Kick Assembler
 - Completion (based on `completion` mode)
 
 **What c64.nvim does NOT configure:**
 
 - LSP keybindings (uses your global `LspAttach` autocmd)
-- General diagnostic behavior (only adds c64-specific enhancements)
+- Global diagnostic settings (`vim.diagnostic.config()` is never changed globally)
+- LSP handlers or floating window borders (set `vim.o.winborder = "rounded"` for bordered hover and signature help)
 
 This design ensures c64.nvim works harmoniously with your existing Neovim configuration without requiring nvim-lspconfig.
 
@@ -388,7 +395,7 @@ This design ensures c64.nvim works harmoniously with your existing Neovim config
 |-----|--------|-------------|
 | `<leader>d` | Show Diagnostics | Show line diagnostics in floating window |
 | `<leader>dv` | Virtual Text Mode | Enable inline diagnostic text |
-| `<leader>dl` | Virtual Lines Mode | Enable diagnostic lines (requires lsp_lines.nvim) |
+| `<leader>dl` | Virtual Lines Mode | Enable diagnostic lines |
 | `<leader>ds` | Signs Only Mode | Show only diagnostic icons in sign column |
 | `<leader>dt` | Toggle Mode | Cycle through diagnostic display modes |
 
@@ -567,7 +574,7 @@ Or create a `kickass.cfg` with your Kick Assembler configuration.
 
 ## Diagnostic Display Modes
 
-c64.nvim offers flexible diagnostic visualization with three display modes:
+c64.nvim offers flexible diagnostic visualization with three display modes. The toggles only affect kickass_ls diagnostics. Until you pick a mode, your own diagnostic settings (or the `diagnostics` option) apply.
 
 ### Virtual Text Mode (Default)
 
@@ -579,7 +586,7 @@ Diagnostics appear inline next to your code:
 
 ### Virtual Lines Mode
 
-Diagnostics appear in separate lines below the code (requires [lsp_lines.nvim](https://git.sr.ht/~whynothugo/lsp_lines.nvim)):
+Diagnostics appear in separate lines below the code (native `virtual_lines`):
 
 ```asm
 10: lda #$00
@@ -597,6 +604,8 @@ Only icons appear in the sign column, minimal distraction:
 Use `<leader>d` to see full diagnostics in a floating window.
 
 ### Diagnostic Icons
+
+Used when `diagnostics = true` (requires a Nerd Font):
 
 - Error: 󰅚 (red alert circle)
 - Warning: 󰀪 (yellow alert)

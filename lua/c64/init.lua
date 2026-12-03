@@ -80,6 +80,11 @@ M.config = {
     ['@lsp.type.variable.kickass'] = { link = 'Identifier' },
   },
 
+  -- Diagnostic display settings for kickass_ls only (signs, virtual text, float, sorting).
+  -- false = leave diagnostics to your own vim.diagnostic.config(), true = use the plugin
+  -- defaults, or a table of vim.diagnostic.Opts merged over the plugin defaults.
+  diagnostics = false,
+
   -- Keybindings
   keymaps = {
     assemble = "<leader>ka",
@@ -101,6 +106,9 @@ function M.setup(opts)
   -- Merge user configuration with defaults
   M.config = vim.tbl_deep_extend("force", M.config, opts or {})
 
+  -- Setup diagnostics (before the LSP, which applies them on attach)
+  require("c64.diagnostics").setup(M.config)
+
   -- Setup LSP
   require("c64.lsp").setup(M.config)
 
@@ -109,9 +117,6 @@ function M.setup(opts)
 
   -- Setup highlights
   require("c64.highlights").setup(M.config)
-
-  -- Setup diagnostics
-  require("c64.diagnostics").setup()
 
   -- Setup C64 Ultimate filesystem commands (if enabled)
   if M.config.c64u and M.config.c64u.enabled then

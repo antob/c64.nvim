@@ -87,6 +87,12 @@ Default configuration: >lua
         }
       },
 
+      -- Diagnostic display for kickass_ls only. false: use your own
+      -- vim.diagnostic.config(). true: c64.nvim defaults (Nerd Font icons,
+      -- virtual text, rounded float, severity sort). table: vim.diagnostic.Opts
+      -- merged over the c64.nvim defaults. The global config is never changed.
+      diagnostics = false,
+
       -- C64 Ultimate integration (optional)
       c64u = {
         enabled = false,
@@ -256,6 +262,8 @@ DIAGNOSTICS~
                                                               *c64-<leader>dt*
 <leader>dt          Toggle diagnostic display modes
 
+The display mode toggles only change kickass_ls diagnostics.
+
 C64 REFERENCE~
                                                               *c64-<leader>cr*
 <leader>cr          Search C64 Programmer's Reference Manual
@@ -298,6 +306,9 @@ gr                  Show references
 <space>rn           Rename symbol
 <space>ca           Show code actions
 <space>f            Format document
+
+c64.nvim does not override LSP handlers. For bordered hover and signature
+help windows set 'winborder', e.g. `vim.o.winborder = "rounded"`.
 
 ==============================================================================
 8. C64 ULTIMATE INTEGRATION                                  *c64-ultimate*

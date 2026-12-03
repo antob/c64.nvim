@@ -245,12 +245,11 @@ function M.toggle_monitor(config)
       exec nc localhost 6510
     ]])
 
-		-- We need to set the current window to the floating window before termopen
-		-- Otherwise termopen will open in the wrong window
+		-- The terminal opens in the current window, so focus the floating window first
 		vim.api.nvim_set_current_win(monitor_state.terminal_win)
 
 		-- Start terminal with wrapper script
-		monitor_state.terminal_chan = vim.fn.termopen({ "sh", "-c", wrapper_cmd })
+		monitor_state.terminal_chan = vim.fn.jobstart({ "sh", "-c", wrapper_cmd }, { term = true })
 
 		-- Note: Due to async terminal behavior, the user needs to click once
 		-- or press 'i' to enter insert mode after the monitor connects
