@@ -26,7 +26,7 @@ Features:
   • Direct Kick Assembler compilation from Neovim
   • VICE emulator integration with debug support
   • C64 Ultimate hardware integration
-  • Telescope integration for references and diagnostics
+  • C64 reference manual, memory map and register browsers
 
 ==============================================================================
 2. REQUIREMENTS                                          *c64-requirements*
@@ -39,7 +39,8 @@ Required:
   • kickass_ls Language Server (in PATH)
 
 Optional:
-  • telescope.nvim (for enhanced UI)
+  • A vim.ui.select picker such as snacks.nvim, fzf-lua or telescope-ui-select
+    (fuzzy search for the reference, memory map and C64U pickers)
   • nvim-cmp (for enhanced completion)
   • c64u CLI (for C64 Ultimate integration)
 
@@ -50,7 +51,6 @@ Using lazy.nvim: >lua
     return {
       "cybersorcerer/c64.nvim",
       dependencies = {
-        "nvim-telescope/telescope.nvim",
         "hrsh7th/nvim-cmp",
       },
       ft = { "kickass" },
@@ -148,10 +148,35 @@ GENERAL COMMANDS~
     Create `.kickass` marker file in current directory.
     All .asm files in this directory will be treated as Kick Assembler.
 
+:C64Reference                                                *:C64Reference*
+    Pick a chapter of the C64 Programmer's Reference Manual (vim.ui.select)
+    and open it in a vertical split.
+
+:C64MemoryMap                                                *:C64MemoryMap*
+    Pick a memory map entry (vim.ui.select) and show its details in a
+    floating window.
+
+:C64Registers                                                *:C64Registers*
+    Like :C64MemoryMap, limited to hardware registers.
+
 C64 ULTIMATE FILESYSTEM COMMANDS~
                                                           *c64-ultimate-commands*
 Note: These commands require c64u CLI to be installed and C64 Ultimate
 integration enabled in config (c64u.enabled = true).
+
+:C64UDrives                                                    *:C64UDrives*
+    Browse the C64 Ultimate filesystem. Select a disk image to mount it,
+    or [Actions] to create directories or disk images and unmount drives.
+    Requires c64u.host to be set.
+
+:C64UMachine                                                  *:C64UMachine*
+    Machine control menu (reset/reboot/pause/resume/poweroff).
+
+:C64UUploadPrg                                              *:C64UUploadPrg*
+    Pick a .prg file under the current directory and upload it.
+
+:C64UAssembleUpload                                    *:C64UAssembleUpload*
+    Assemble the current file and run the PRG on the C64 Ultimate.
 
 :C64ULs [path]                                                    *:C64ULs*
     List directory contents on C64 Ultimate.
@@ -239,17 +264,17 @@ C64 REFERENCE~
                                                               *c64-<leader>cR*
 <leader>cR          Browse C64 registers and constants
                                                               *c64-<leader>dd*
-<leader>dd          Show buffer diagnostics (Telescope)
+<leader>dd          Show buffer diagnostics (location list)
                                                               *c64-<leader>dw*
-<leader>dw          Show workspace diagnostics (Telescope)
+<leader>dw          Show workspace diagnostics (quickfix)
                                                               *c64-<leader>cs*
-<leader>cs          Show document symbols (Telescope)
+<leader>cs          Show document symbols (quickfix)
 
 C64 ULTIMATE~
                                                              *c64-<leader>kuR*
 <leader>kuR         Assemble and upload to C64 Ultimate, then run
                                                              *c64-<leader>kuu*
-<leader>kuu         Upload PRG file (Telescope picker)
+<leader>kuu         Upload PRG file
                                                              *c64-<leader>kud*
 <leader>kud         File browser for C64 Ultimate filesystem
                                                              *c64-<leader>kux*

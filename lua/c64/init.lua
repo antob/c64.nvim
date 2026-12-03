@@ -117,6 +117,21 @@ function M.setup(opts)
   if M.config.c64u and M.config.c64u.enabled then
     local c64u = require("c64.c64u")
 
+    local c64u_ui = require("c64.c64u_ui")
+
+    vim.api.nvim_create_user_command("C64UDrives", c64u_ui.drives, {
+      desc = "Browse the C64 Ultimate filesystem and manage drives"
+    })
+    vim.api.nvim_create_user_command("C64UMachine", c64u_ui.machine, {
+      desc = "C64 Ultimate machine control (reset/reboot/pause/resume/poweroff)"
+    })
+    vim.api.nvim_create_user_command("C64UUploadPrg", c64u_ui.upload_prg, {
+      desc = "Pick a PRG file and upload it to the C64 Ultimate"
+    })
+    vim.api.nvim_create_user_command("C64UAssembleUpload", c64u_ui.assemble_and_upload, {
+      desc = "Assemble the current file and run it on the C64 Ultimate"
+    })
+
     -- C64ULs - List directory contents
     vim.api.nvim_create_user_command("C64ULs", function(args)
       c64u.fs_list(args.args ~= "" and args.args or "/", M.config)

@@ -126,25 +126,8 @@ function M.assemble(config)
       vim.fn.setqflist(qf_list, "r")
       local count = error_count or #qf_list
 
-      -- Try to open with Telescope, fallback to quickfix
-      local telescope_ok = pcall(require, "telescope.builtin")
-      if telescope_ok then
-        vim.notify(
-          string.format("Assembly failed with %s error(s). Opening Telescope...", count),
-          vim.log.levels.ERROR
-        )
-        -- Defer to let the notification show first
-        vim.defer_fn(function()
-          require("telescope.builtin").quickfix()
-        end, 100)
-      else
-        -- Fallback to standard quickfix if Telescope not available
-        vim.cmd("copen")
-        vim.notify(
-          string.format("Assembly failed with %s error(s). Check quickfix list.", count),
-          vim.log.levels.ERROR
-        )
-      end
+      vim.cmd("copen")
+      vim.notify(string.format("Assembly failed with %s error(s). Check quickfix list.", count), vim.log.levels.ERROR)
     else
       -- Found error indicator but couldn't parse - show raw output
       vim.notify("Assembly failed (could not parse errors):\n" .. output, vim.log.levels.ERROR)

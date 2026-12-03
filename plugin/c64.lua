@@ -16,6 +16,18 @@ vim.api.nvim_create_user_command("C64Run", function()
   require("c64.vice").run(require("c64").config)
 end, { desc = "Run current program in VICE emulator" })
 
+vim.api.nvim_create_user_command("C64Reference", function()
+  require("c64.c64ref").pick()
+end, { desc = "Search the C64 Programmer's Reference Manual" })
+
+vim.api.nvim_create_user_command("C64MemoryMap", function()
+  require("c64.memory").memory_map()
+end, { desc = "Browse the C64 memory map" })
+
+vim.api.nvim_create_user_command("C64Registers", function()
+  require("c64.memory").registers()
+end, { desc = "Browse C64 hardware registers" })
+
 -- Manual activation command for when auto-detection doesn't work
 vim.api.nvim_create_user_command("C64Enable", function()
   vim.bo.filetype = "kickass"

@@ -67,55 +67,48 @@ local function apply(config, bufnr)
     require("c64.diagnostic_toggle").cycle_modes()
   end, { desc = "Diagnostics: Toggle display mode", silent = true })
 
-  -- Telescope integration for diagnostics (if available)
-  local telescope_ok, _ = pcall(require, "telescope")
-  if telescope_ok then
-    set("n", "<leader>dd", function()
-      require("telescope.builtin").diagnostics({ bufnr = 0 })
-    end, { desc = "Telescope: Show buffer diagnostics", silent = true })
+  -- Diagnostics and symbols in the loclist/quickfix window
+  set("n", "<leader>dd", function()
+    vim.diagnostic.setloclist()
+  end, { desc = "Diagnostics: Buffer diagnostics (loclist)", silent = true })
 
-    set("n", "<leader>dw", function()
-      require("telescope.builtin").diagnostics()
-    end, { desc = "Telescope: Show workspace diagnostics", silent = true })
+  set("n", "<leader>dw", function()
+    vim.diagnostic.setqflist()
+  end, { desc = "Diagnostics: Workspace diagnostics (quickfix)", silent = true })
 
-    set("n", "<leader>cs", function()
-      require("telescope.builtin").lsp_document_symbols()
-    end, { desc = "Telescope: Show document symbols", silent = true })
+  set("n", "<leader>cs", function()
+    vim.lsp.buf.document_symbol()
+  end, { desc = "LSP: Document symbols (quickfix)", silent = true })
 
-    -- C64 Reference Manual search
-    set("n", "<leader>cr", function()
-      require("telescope").extensions.c64.reference()
-    end, { desc = "C64: Search reference manual", silent = true })
+  -- C64 Reference Manual, memory map and registers
+  set("n", "<leader>cr", function()
+    require("c64.c64ref").pick()
+  end, { desc = "C64: Search reference manual", silent = true })
 
-    set("n", "<leader>cm", function()
-      require("telescope").extensions.c64.memory_map()
-    end, { desc = "C64: Memory map", silent = true })
+  set("n", "<leader>cm", function()
+    require("c64.memory").memory_map()
+  end, { desc = "C64: Memory map", silent = true })
 
-    set("n", "<leader>cR", function()
-      require("telescope").extensions.c64.registers()
-    end, { desc = "C64: Registers", silent = true })
-  end
+  set("n", "<leader>cR", function()
+    require("c64.memory").registers()
+  end, { desc = "C64: Registers", silent = true })
 
   -- C64 Ultimate integration (if enabled)
   if config.c64u and config.c64u.enabled then
-    -- Assemble and upload to C64 Ultimate (Telescope)
     set("n", "<leader>kuR", function()
-      require("telescope").extensions.c64u.assemble_and_upload()
+      require("c64.c64u_ui").assemble_and_upload()
     end, { desc = "C64U: Assemble and upload", silent = true })
 
-    -- Upload PRG file picker (Telescope)
     set("n", "<leader>kuu", function()
-      require("telescope").extensions.c64u.upload_prg()
+      require("c64.c64u_ui").upload_prg()
     end, { desc = "C64U: Upload PRG file", silent = true })
 
-    -- Drives manager (Telescope)
     set("n", "<leader>kud", function()
-      require("telescope").extensions.c64u.drives()
+      require("c64.c64u_ui").drives()
     end, { desc = "C64U: Manage drives", silent = true })
 
-    -- Machine control (Telescope)
     set("n", "<leader>kux", function()
-      require("telescope").extensions.c64u.machine()
+      require("c64.c64u_ui").machine()
     end, { desc = "C64U: Machine control", silent = true })
 
     -- Get C64 Ultimate version

@@ -1,6 +1,6 @@
 -- C64 Ultimate integration module
 -- Provides basic functions to interact with C64 Ultimate hardware via c64u CLI
--- For advanced features (drives, PRG upload), use the Telescope extension
+-- Interactive features (drives, PRG upload, machine control) live in c64.c64u_ui
 
 local M = {}
 
@@ -9,13 +9,12 @@ local function is_c64u_available()
 	return vim.fn.executable("c64u") == 1
 end
 
--- Execute c64u command and return output
-local function exec_c64u(args, opts)
+-- Run a c64u command. Returns output, nil on success and nil, error on failure. Does not notify.
+function M.exec(args, opts)
 	opts = opts or {}
 
 	if not is_c64u_available() then
-		vim.notify("c64u CLI not found in PATH. Please install it first.", vim.log.levels.ERROR)
-		return nil
+		return nil, "c64u CLI not found in PATH. Please install it first."
 	end
 
 	-- Build command
@@ -47,10 +46,19 @@ local function exec_c64u(args, opts)
 	local exit_code = vim.v.shell_error
 
 	if exit_code ~= 0 then
-		vim.notify("c64u command failed: " .. output, vim.log.levels.ERROR)
-		return nil
+		return nil, output
 	end
 
+	return output, nil
+end
+
+-- Run a c64u command and notify on failure. Returns output or nil.
+local function exec_c64u(args, opts)
+	local output, err = M.exec(args, opts)
+	if not output then
+		vim.notify("c64u command failed: " .. err, vim.log.levels.ERROR)
+		return nil
+	end
 	return output
 end
 

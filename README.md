@@ -22,11 +22,11 @@ A Neovim plugin for C64 Assembler development using Kick Assembler, featuring LS
   - Debug mode with VICE monitor and symbol file support
   - Remote monitor integration for advanced debugging
 
-- **Telescope Integration**: Quick access to C64-specific references
+- **C64 References**: Quick access to C64-specific references, no extra plugins required
   - **C64 Reference Manual Search** - Search and browse the complete C64 Programmer's Reference Guide directly in Neovim
   - Memory map browser
   - Register and constant lookup
-  - Neovim quickfix list integration with Telescope for assembly errors
+  - Neovim quickfix list integration for assembly errors
 
 - **Diagnostic Display Modes**: Flexible diagnostic visualization
   - Virtual text mode (inline diagnostics)
@@ -58,17 +58,17 @@ Code completion with intelligent suggestions, inline documentation, and syntax h
 
 Real-time diagnostics with custom icons showing errors, warnings, and hints. Features include branch distance validation, dead code detection, and C64-specific hardware analysis. All powered by the Kick Assembler Language Server i created: [kickass_ls](https://github.com/cybersorcerer/kickass_ls).
 
-### Telescope Diagnostics
+### Diagnostics List
 
-![Telescope Diagnostics](screenshots/diagnostics-telescope.png)
+![Diagnostics list](screenshots/diagnostics-telescope.png)
 
-Browse all diagnostics with Telescope (`<leader>dd` for current buffer, `<leader>dw` for workspace). Jump directly to any issue with preview. Diagnostics created by the Kick Assembler Language Server i created: [kickass_ls](https://github.com/cybersorcerer/kickass_ls).
+Browse diagnostics in the location list (`<leader>dd` for current buffer) or the quickfix list (`<leader>dw` for workspace). Jump directly to any issue. Diagnostics created by the Kick Assembler Language Server i created: [kickass_ls](https://github.com/cybersorcerer/kickass_ls).
 
-### Telescope Symbol Navigation
+### Symbol Navigation
 
-![Telescope Symbols](screenshots/symbols.png)
+![Symbols](screenshots/symbols.png)
 
-Quick symbol navigation with `<leader>ts`. Browse all constants, variables, functions, and labels in your document with live preview.
+Quick symbol navigation with `<leader>cs`. Lists all constants, variables, functions, and labels in your document in the quickfix list.
 
 ### C64 Reference Manual (Work in Progress)
 
@@ -86,7 +86,7 @@ Selected chapters open in a vertical split with full Markdown rendering for easy
 
 ![Quickfix Integration](screenshots/quickfix.png)
 
-When assembly fails, errors are automatically parsed and loaded into Telescope's quickfix list. Jump directly to any error with preview.
+When assembly fails, errors are automatically parsed and loaded into the quickfix list, which is opened for you. Jump directly to any error.
 
 ### VICE Remote Monitor
 
@@ -105,9 +105,10 @@ Before installing c64.nvim, ensure you have the following:
    - The `x64` binary must be in your PATH
 5. **kickass_ls Language Server** - [Available here](https://github.com/cybersorcerer/kickass_ls)
    - The `kickass_ls` binary must be in your PATH
-6. **telescope.nvim** (optional) - For enhanced UI features
 
 ### Optional Dependencies
+
+- **A `vim.ui.select` picker** (telescope-ui-select, snacks.nvim, fzf-lua, mini.pick, dressing.nvim) - Optional. The reference, memory map, register and C64U pickers use `vim.ui.select`, so they get fuzzy search automatically if you have one installed
 
 - **nvim-cmp** - If installed, c64.nvim will automatically integrate with it for enhanced completion
   - When not installed, c64.nvim uses Neovim's native completion system
@@ -132,7 +133,6 @@ Add this to your lazy.nvim plugin configuration (usually in `~/.config/nvim/lua/
 return {
   "cybersorcerer/c64.nvim",
   dependencies = {
-    "nvim-telescope/telescope.nvim", -- Optional, for enhanced UI
     "hrsh7th/nvim-cmp", -- Optional, for enhanced completion (auto-detected)
   },
   ft = { "kickass" }, -- Lazy load only for Kick Assembler files
@@ -399,45 +399,38 @@ This design ensures c64.nvim works harmoniously with your existing Neovim config
 | `<leader>cr` | C64 Reference | Search C64 Programmer's Reference Manual |
 | `<leader>cm` | Memory Map | Browse C64 memory map |
 | `<leader>cR` | Registers | Browse C64 registers and constants |
-| `<leader>dd` | Buffer Diagnostics | Show diagnostics for current buffer only (requires Telescope) |
-| `<leader>dw` | Workspace Diagnostics | Show diagnostics for all buffers (requires Telescope) |
-| `<leader>cs` | Telescope Symbols | Show document symbols (requires Telescope) |
+| `<leader>dd` | Buffer Diagnostics | Show diagnostics for current buffer in the location list |
+| `<leader>dw` | Workspace Diagnostics | Show diagnostics for all buffers in the quickfix list |
+| `<leader>cs` | Document Symbols | Show document symbols in the quickfix list |
 
 #### C64 Ultimate (requires c64u CLI and enabled in config)
 
 | Key | Action | Description |
 |-----|--------|-------------|
 | `<leader>kuR` | Assemble & Upload | Assemble and upload to C64 Ultimate, then run |
-| `<leader>kuu` | Upload PRG | Telescope picker to select and upload PRG file |
+| `<leader>kuu` | Upload PRG | Select a PRG file under the current directory and upload it |
 | `<leader>kud` | File Browser | FTP file browser for C64 Ultimate filesystem |
-| `<leader>kux` | Machine Control | Telescope picker for machine operations (reset/reboot/pause/resume/poweroff) |
+| `<leader>kux` | Machine Control | Menu for machine operations (reset/reboot/pause/resume/poweroff) |
 | `<leader>kuv` | Version | Show C64 Ultimate API version |
 | `<leader>kuc` | Create Disk Image | Create disk image (d64/d71/d81/g64/dnp) |
 | `<leader>kum` | Create Directory | Create directory on C64U partition |
 
-**File Browser (`<leader>kud`):**
+**File Browser (`<leader>kud`, `:C64UDrives`):**
 
-**Prerequisites:** Requires `c64u` CLI to be installed in your PATH.
+**Prerequisites:** Requires `c64u` CLI to be installed in your PATH and `c64u.host` to be set.
 
-Navigation:
+Navigation (select entries from the list):
 
-- `Enter` on directory - Navigate into directory
-- `Enter` on file - Show file information
+- Directory - Navigate into directory
 - `..` entry - Navigate to parent directory
+- File - Opens a menu: Mount disk image (disk images only), File info, Back
+- `[Actions]` - Opens a menu: Create directory, Create disk image (d64/d71/d81/g64/dnp), Unmount drive, Back
 
-Operations:
+**Machine Control (`<leader>kux`, `:C64UMachine`):**
 
-- `Ctrl+c` - Create disk image (d64/d71/d81/g64/dnp) in current directory
-- `Ctrl+d` - Create new directory via FTP
-- `Ctrl+m` - Mount selected disk image (drive name extracted from path)
-- `Ctrl+u` - Unmount disk image from drive
-
-**Machine Control (`<leader>kux`):**
-
-- `Enter` - Execute selected command (picker stays open for multiple operations)
+- Select a command to execute it; the menu reopens so you can run several in a row
 - Available operations: Reset, Reboot, Pause, Resume, Power Off (U64 only)
-- `Esc` - Close the picker
-- `Ctrl-c` - Close the picker (alternative)
+- `Esc` - Close the menu
 
 ### LSP Keymaps
 
@@ -468,6 +461,9 @@ The plugin provides the following user commands:
 | `:C64Debug` | Run the program in VICE with debug mode enabled |
 | `:C64Enable` | Manually enable c64.nvim for current buffer |
 | `:C64CreateMarker` | Create `.kickass` marker file in current directory |
+| `:C64Reference` | Search the C64 Programmer's Reference Manual |
+| `:C64MemoryMap` | Browse the C64 memory map |
+| `:C64Registers` | Browse C64 hardware registers |
 
 ### C64 Ultimate Filesystem Commands
 
@@ -483,46 +479,40 @@ The plugin provides the following user commands:
 | `:C64UMv <source> <dest>` | Move/rename file on C64U | `:C64UMv /Temp/a.prg /Temp/b.prg` |
 | `:C64UCp <source> <dest>` | Copy file on C64U | `:C64UCp /SD/game.prg /Temp/game.prg` |
 | `:C64UCat <path>` | Show file information | `:C64UCat /Temp/program.prg` |
+| `:C64UDrives` | Browse the C64U filesystem, mount/unmount disks | |
+| `:C64UMachine` | Machine control (reset/reboot/pause/resume/poweroff) | |
+| `:C64UUploadPrg` | Pick a PRG file and upload it | |
+| `:C64UAssembleUpload` | Assemble the current file and run it on C64U | |
 
 **Quick Tips:**
 - Use `%` to reference current file: `:C64UUpload %`
 - Paths are autocompleted for local files in upload command
 - Download uses current directory if no local path specified
 
-## Telescope Extension
+## C64 Reference Pickers
 
-c64.nvim provides powerful Telescope integrations for enhanced development workflow:
+c64.nvim provides pickers for the reference manual, memory map and hardware registers. They use `vim.ui.select`, so with a picker plugin that overrides it (telescope-ui-select, snacks.nvim, fzf-lua, mini.pick, dressing.nvim) you get fuzzy search, and without one you get Neovim's built-in menu.
 
 ### C64 Reference Manual Search
 
-Press `<leader>cr` to search the complete C64 Programmer's Reference Guide:
+Press `<leader>cr` (or run `:C64Reference`) to browse the C64 Programmer's Reference Guide:
 
-- **Fuzzy search** through all sections (searches both titles and content)
-- **Live preview** of sections as you navigate
 - **Vertical split** display - see reference alongside your code
 - **Markdown rendering** with syntax highlighting
 - No need to leave Neovim or open PDFs!
 
-**Usage:**
-
-```vim
-:Telescope c64 reference
-# or use the keymap:
-<leader>cr
-```
-
-Type to search (e.g., "sprite", "vic", "sid"), navigate with `j/k`, press `Enter` to open in a split.
+Select a chapter to open it in a split. Press `q` or `Esc` in the reference window to close it.
 
 ### Memory Map & Registers
 
 Browse C64 memory locations and hardware registers:
 
 ```vim
-:Telescope c64 memory_map    # or <leader>cm
-:Telescope c64 registers     # or <leader>cR
+:C64MemoryMap    " or <leader>cm
+:C64Registers    " or <leader>cR
 ```
 
-Select an entry to insert it at your cursor position.
+Select an entry to show its details (description, bit fields, examples, tips) in a floating window. Press `q` or `Esc` to close it.
 
 ## File Type Detection
 
@@ -621,7 +611,7 @@ Use `<leader>d` to see full diagnostics in a floating window.
 2. **Write** your code with LSP assistance (completions, diagnostics, etc.)
 3. **Need help?** Press `<leader>cr` to search the C64 Reference Manual
 4. **Assemble**: Press `<leader>ka` to compile
-5. **Errors?** Telescope opens with clickable error list
+5. **Errors?** The quickfix list opens with a clickable error list
 6. **Fix** errors and reassemble
 7. **Test**: Press `<leader>kr` to launch VICE and test your program
 8. **Debug**: Press `<leader>kd` to launch VICE with monitor and symbols loaded
@@ -653,11 +643,10 @@ When you press `<leader>kd`, the plugin:
 ### Using the C64 Reference
 
 1. Press `<leader>cr` to open the reference search
-2. Type to search (e.g., "sprite" or "vic")
-3. See live preview in Telescope
-4. Press `Enter` to open in vertical split
-5. Reference stays open while you code
-6. Press `q` to close the reference
+2. Pick a chapter (fuzzy search if your `vim.ui.select` UI supports it)
+3. Press `Enter` to open in vertical split
+4. Reference stays open while you code
+5. Press `q` to close the reference
 
 ## Troubleshooting
 

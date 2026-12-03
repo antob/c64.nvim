@@ -248,4 +248,53 @@ function M.show_section(section)
   vim.wo[win].signcolumn = "no"
 end
 
+-- Locate c64ref/c64ref.md in the plugin directory
+local function get_ref_path()
+  local plugin_dir = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":h:h:h")
+  local candidates = { plugin_dir .. "/c64ref/c64ref.md" }
+  for _, path in ipairs(vim.api.nvim_list_runtime_paths()) do
+    if path:match("c64%.nvim") then
+      table.insert(candidates, path .. "/c64ref/c64ref.md")
+    end
+  end
+
+  for _, path in ipairs(candidates) do
+    if vim.fn.filereadable(path) == 1 then
+      return path
+    end
+  end
+
+  vim.notify("C64 reference manual not found. Check c64ref/c64ref.md exists in plugin directory.", vim.log.levels.ERROR)
+  return nil
+end
+
+-- Pick a chapter and open it in the reference split
+function M.pick()
+  local ref_path = get_ref_path()
+  if not ref_path then
+    return
+  end
+
+  local chapters, err = M.parse_toc_chapters(ref_path)
+  if err then
+    vim.notify("Error loading C64 reference: " .. err, vim.log.levels.ERROR)
+    return
+  end
+  if not chapters or #chapters == 0 then
+    vim.notify("No chapters found in C64 reference manual", vim.log.levels.WARN)
+    return
+  end
+
+  vim.ui.select(chapters, {
+    prompt = "C64 Reference Manual:",
+    format_item = function(entry)
+      return (entry.title:gsub("^#+%s*", ""))
+    end,
+  }, function(choice)
+    if choice then
+      M.show_section(choice)
+    end
+  end)
+end
+
 return M
